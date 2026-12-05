@@ -1,0 +1,11 @@
+name: test Match du quartier
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler le test
+        run: g++ -std=c++17 tests/test_match.cpp -o test_match
+      - name: Lancer le test
+        run: ./test_match
