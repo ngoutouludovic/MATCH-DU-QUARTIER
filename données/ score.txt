@@ -1,0 +1,5 @@
+# Sauvegarde - Match du quartier
+# Auteur : Ngoutou Mvembe Ludovic
+score_equipe0=0
+score_equipe1=0
+dernier_match=nul
