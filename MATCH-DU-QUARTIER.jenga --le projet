@@ -1,0 +1,14 @@
+from Jenga import *
+
+with project("MatchDuQuartier"):
+    windowedapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["*.cpp"])
+    warnings("Default")
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    usenkcanvas()
+    with filter("system:Windows"):
+        usetoolchain("clang-mingw")
