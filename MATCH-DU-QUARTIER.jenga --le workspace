@@ -1,0 +1,16 @@
+import os
+from Jenga import *
+from Jenga.GlobalToolchains import RegisterJengaGlobalToolchains
+
+kitpaths("Kits")
+loadkit("NKCanvas")
+
+with workspace("MatchDuQuartier"):
+    RegisterJengaGlobalToolchains()
+    configurations(["Debug", "Release"])
+    targetoses([TargetOS.WINDOWS])
+    targetarchs([TargetArch.X86_64])
+    startproject("MatchDuQuartier")
+
+with include("MatchDuQuartier/MatchDuQuartier.jenga"):
+    pass
