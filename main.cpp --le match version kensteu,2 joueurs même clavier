@@ -1,0 +1,93 @@
+#include "NKWindow/NKMain.h"
+#include "NKWindow/Core/NkWindow.h"
+#include "NKWindow/Core/NkWindowConfig.h"
+#include "NKEvent/NkWindowEvent.h"
+#include "NKTime/NkClock.h"
+#include "NKLogger/NkLog.h"
+#include "NKCanvas/NkCanvas.h"
+
+using namespace nkentseu;
+
+static void ConfigurerApplication(NkAppData &donnees)
+{
+    donnees.appName = "MatchDuQuartier";
+}
+NK_REGISTER_ENTRY_APPDATA_UPDATER(ConfigurerApplication)
+
+int nkmain(NkEntryState &etat)
+{
+    // Fenetre 900 x 600, comme dans le cours Etape 1
+    NkWindowConfig config;
+    config.title = "ANI-34 - Le match du quartier";
+    config.size = math::NkVec2u(900, 600);
+    NkWindow fenetre;
+    fenetre.Create(config);
+
+    // Joueurs : 2 contre 2 pour le Jalon 2, postes fixes
+    // Bleu : J1 au clavier ZQSD + A passe + E tir
+    // Rouge : J2 au clavier Fleches + K passe + L tir
+    float bleuX = 200, bleuY = 300;
+    float rougeX = 700, rougeY = 300;
+    float ballonX = 450, ballonY = 300;
+    float ballonVx = 0, ballonVy = 0;
+    int scoreBleu = 0;
+    int scoreRouge = 0;
+    bool continuer = true;
+
+    NkCanvas canevas;
+
+    while (continuer && fenetre.IsOpen())
+    {
+        NkInput.NewFrame();
+        NkEventList evenements;
+        evenements.PollEvents();
+        for (auto &e : evenements)
+        {
+            if (e.Is<NkWindowCloseEvent>())
+            {
+                continuer = false;
+            }
+        }
+
+        // J1 BLEU : ZQSD = W A S D en code clavier
+        if (NkInput.IsKeyDown(NkKey::W)) bleuY -= 3;
+        if (NkInput.IsKeyDown(NkKey::S)) bleuY += 3;
+        if (NkInput.IsKeyDown(NkKey::A)) bleuX -= 3;
+        if (NkInput.IsKeyDown(NkKey::D)) bleuX += 3;
+
+        // J2 ROUGE : fleches
+        if (NkInput.IsKeyDown(NkKey::Up)) rougeY -= 3;
+        if (NkInput.IsKeyDown(NkKey::Down)) rougeY += 3;
+        if (NkInput.IsKeyDown(NkKey::Left)) rougeX -= 3;
+        if (NkInput.IsKeyDown(NkKey::Right)) rougeX += 3;
+
+        // Ballon suit le joueur le plus proche, puis physique simple
+        // Si bleu touche le ballon, il le pousse
+        // (Yann : a completer avec passe / tir dose / tacle / flaque / pente)
+        ballonX += ballonVx;
+        ballonY += ballonVy;
+        ballonVx *= 0.97f;
+        ballonVy *= 0.97f;
+
+        // Buts : ballon sort a gauche ou a droite entre 240 et 360
+        if (ballonX < 20 && ballonY > 240 && ballonY < 360)
+        {
+            scoreRouge++;
+            ballonX = 450; ballonY = 300; ballonVx = 0; ballonVy = 0;
+        }
+        if (ballonX > 880 && ballonY > 240 && ballonY < 360)
+        {
+            scoreBleu++;
+            ballonX = 450; ballonY = 300; ballonVx = 0; ballonVy = 0;
+        }
+
+        logger.Info("Score {0} - {1}", scoreBleu, scoreRouge);
+
+        // Dessin : terrain + 2 joueurs + ballon
+        canevas.Clear(math::NkVec4f(0.15f, 0.55f, 0.25f, 1.0f));
+        // Terrain blanc : a completer avec DrawRect / DrawCircle du kit
+        fenetre.SwapBuffers();
+        NkClock::Sleep(16);
+    }
+    return 0;
+}
